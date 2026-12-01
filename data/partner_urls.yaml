@@ -1,0 +1,47 @@
+# ЗАКОММЕНТИРОВАНО 01.12.2026 — решение владельца.
+#
+# Слив на этом сайте ВЫКЛЮЧЕН: кнопка никуда не уводит, адрес партнёра в
+# исходник страницы не попадает. Живыми оставлены только сайты Канады и
+# моно-слив бренды Чехии и Польши; этот сайт ни к тем, ни к другим не
+# относится (ни Канада, ни CZ/PL по тайтлу).
+#
+# КАК ВКЛЮЧИТЬ ОБРАТНО: снять «# » с строк ниже, начиная со `settings:`.
+# Больше ничего делать не надо — скрипт `static/js/go.js` и партиал
+# `partials/partner-urls-js.html` на месте и заработают сами. Подробности
+# в README, раздел «Слив: как он устроен в этом репозитории».
+#
+# Пока здесь одни комментарии, YAML читает файл как пустой, партиал карту
+# не печатает, а скрипт, не найдя карты, не делает ничего — это и есть
+# выключенное состояние, а не поломка.
+#
+# Партнёрские адреса: ЕДИНСТВЕННЫЙ склад ссылок этого репозитория.
+#
+# Отсюда читают все трое: static/js/go.js (через window.PARTNER_URLS,
+# его печатает partials/partner-urls-js.html), окно с отсчётом
+# partials/play-interstitial.html и partials/play-attrs.html.
+#
+# Собрано 2026-11-30 из: static/js/go.js.
+#
+# settings.bare_hash — считать ли голую «#» сливной ссылкой. В этом
+# репозитории так было и до сведения скриптов; меню, переключатель языка
+# и содержание скрипт не трогает в любом случае.
+# settings:
+#   default_key: "stonevegas"
+#   bare_hash: false
+# links:
+#   "stonevegas":
+#     offer_url: "https://stnvgs.fynkelto.com/?mid=271710_1861396"
+#     fake_url: "#stonevegas"
+#   "winwin":
+#     offer_url: "https://refpa34683.com/L?tag=d_4973364m_64485c_&site=4973364&ad=64485"
+#     fake_url: "#winwin"
+#   "starda":
+#     offer_url: "https://strd-blcp21.com/c98205e1c"
+#     fake_url: "#starda"
+#   "azurslot":
+#     offer_url: "https://moy.auraodin.com/redirect.aspx?pid=152909&lpid=1670&bid=1716"
+#     fake_url: "#azurslot"
+#   "planbet":
+#     offer_url: "https://plnbt.com/L?tag=d_4509095m_126130c_&site=4509095&ad=126130"
+#     fake_url: "#planbet"
+#
