@@ -213,45 +213,28 @@
     return (cfg.offer_url || cfg.offerUrl || cfg.partnerUrl) ? cfg : null;
   }
 
-  /* Метка клика: sub_id_1 — домен, sub_id_2 — ключ, sub_id_3 — язык.
+  /* Метку клика скрипт НЕ ПРИПИСЫВАЕТ. Она живёт в самом адресе, в складе.
    *
-   * Правило не наше, оно списано с эджа дословно (`functions/go.js`:
-   * `sub_id_1` = hostname без `www.`, `sub_id_2` = ключ, `sub_id_3` = язык,
-   * и каждая ставится ТОЛЬКО если её нет). Повторено здесь потому, что к
-   * партнёру теперь ведут ДВА пути: прежде адрес знал один эдж, и метку
-   * ставил он. У 236 репозиториев из 1627 клик шёл через `/go`, а после
-   * сведения уходит прямо из склада — без этой функции метка пропала бы, и
-   * статистика по домену обнулилась бы молча, то есть деньги считались бы
-   * не тому.
+   * Так устроен образец — 1267 складов, написанных руками в репозиториях без
+   * краевой функции: из 1682 адресов на нашем `click-go.xyz` метку `sub_id_1`
+   * несут 1673, и несут её ВПИСАННОЙ, а не приписанной на ходу. У остальных
+   * партнёров (playfinapartners, megapari, auraodin, refpa, redirspinner,
+   * 10betaffiliates, stnvgs, plnbt, strd, flagman, martin-way, beef-route)
+   * метки нет НИ В ОДНОМ из 1300 адресов.
    *
-   * Собирается СТРОКОЙ, а не через `new URL` с `searchParams`. Разбор с
-   * обратной сборкой перекодирует и то, чего не трогали: у 28 адресов в
-   * запросе стоят фигурные скобки — `?sub_id={sub_id_1}&click_id={click_id}`,
-   * собственный шаблон winahoraly, — и они уехали бы как
-   * `%7Bsub_id_1%7D`, то есть партнёр получил бы вместо подстановки
-   * литерал. Такой адрес и нашёлся в выгрузке офферов 01.12.2026.
+   * Прежде здесь стои́ла функция, которая приписывала `sub_id_1`, `sub_id_2` и
+   * `sub_id_3` к ЛЮБОМУ адресу — правило снятой краевой функции. На чужом
+   * адресе это дописывание того, чего там никогда не было, то есть зеркало
+   * запрета из ТЗ 15 («нельзя чистить чужие метки: что не от нашего бейс-урла
+   * — идёт как было»). `sub_id_3` с языком страницы не стои́т в образце ни
+   * разу, а `sub_id_2` стои́т у 36 адресов и означает ГЕО, а не ключ.
    *
-   * Якорь отрезается и возвращается на место: параметры после `#` в запрос
-   * не попадают вовсе.
+   * Поэтому адрес уезжает ровно таким, каким лежит в складе, а метку в склад
+   * вписывают данными — один раз, при заведении.
    */
-  function markClick(address, key) {
-    var raw = String(address);
-    var hash = "";
-    var at = raw.indexOf("#");
-    if (at >= 0) { hash = raw.slice(at); raw = raw.slice(0, at); }
-    function put(name, value) {
-      if (!value) return;
-      if (new RegExp("[?&]" + name + "=").test(raw)) return;
-      raw += (raw.indexOf("?") >= 0 ? "&" : "?") + name + "=" + encodeURIComponent(value);
-    }
-    put("sub_id_1", String(window.location.hostname || "").toLowerCase().replace(/^www\./, ""));
-    put("sub_id_2", key ? String(key).toLowerCase() : "");
-    put("sub_id_3", norm(document.documentElement.getAttribute("lang")));
-    return raw + hash;
-  }
 
-  function addressOf(cfg, key) {
-    return markClick(cfg.offer_url || cfg.offerUrl || cfg.partnerUrl, key);
+  function addressOf(cfg) {
+    return String(cfg.offer_url || cfg.offerUrl || cfg.partnerUrl);
   }
 
   /* Серверного пути больше нет, и это решение владельца 01.12.2026: «нам
@@ -284,7 +267,7 @@
      */
     pi.open({
       key: key,
-      offerUrl: addressOf(cfg, geoKey(key) || key),
+      offerUrl: addressOf(cfg),
       officialUrl: cfg.official_url || cfg.officialUrl,
     })
     return true
@@ -337,7 +320,7 @@
        */
       var plain = !(e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
       if (plain && handedToPopup(key, cfg, el)) return;
-      leave(addressOf(cfg, geoKey(key) || key), el, e);
+      leave(addressOf(cfg), el, e);
       return;
     }
 
